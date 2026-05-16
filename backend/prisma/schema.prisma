@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Incident {
+  id          String     @id @default(cuid())
+  title       String
+  description String
+  priority    String
+  status      String
+  tenantId    String
+
+  comments    Comment[]
+  auditLogs   AuditLog[]
+
+  createdAt   DateTime   @default(now())
+}
+
+model Comment {
+  id          String     @id @default(cuid())
+  message     String
+
+  incidentId  String
+  tenantId    String
+
+  createdAt   DateTime   @default(now())
+
+  incident    Incident   @relation(fields: [incidentId], references: [id])
+}
+
+model AuditLog {
+  id          String     @id @default(cuid())
+
+  action      String
+
+  incidentId  String
+  tenantId    String
+
+  createdAt   DateTime   @default(now())
+
+  incident    Incident   @relation(fields: [incidentId], references: [id])
+}
